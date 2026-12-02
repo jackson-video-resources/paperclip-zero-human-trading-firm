@@ -50,7 +50,7 @@ When done: "Got it. Building now."
 
 ## PHASE 3: ANTHROPIC API KEY
 
-Say: "Step 1 of 6: API key. Paperclip agents run Claude Code as a subprocess — the key must be in the environment before the server starts."
+Say: "Step 1 of 5: API key. Paperclip agents run Claude Code as a subprocess — the key must be in the environment before the server starts."
 
 ```bash
 node -e "const k=process.env.ANTHROPIC_API_KEY; console.log(k&&k.startsWith('sk-ant-')&&k.length>20?'VALID':k?'INVALID':'MISSING')"
@@ -69,7 +69,7 @@ node -e "const k=process.env.ANTHROPIC_API_KEY; console.log(k&&k.startsWith('sk-
 
 ## PHASE 4: INSTALL PAPERCLIP
 
-Say: "Step 2 of 6: Installing Paperclip."
+Say: "Step 2 of 5: Installing Paperclip."
 
 ```bash
 open https://paperclip.ng
@@ -86,7 +86,7 @@ Paperclip starts on **port 3100**. When done: "Paperclip installed. ✓"
 
 ## PHASE 5: BUILD THE FIRM DIRECTORY
 
-Say: "Step 3 of 6: Creating your firm's file structure. This is the working directory all agents operate from."
+Say: "Step 3 of 5: Creating your firm's file structure. This is the working directory all agents operate from."
 
 Convert firm name to lowercase-kebab-case. Store as `FIRM_SLUG`.
 
@@ -112,43 +112,9 @@ HEREDOC
 
 ---
 
-## PHASE 6: TRADINGVIEW MCP
+## PHASE 6: CREATE AGENTS IN PAPERCLIP
 
-Say: "Step 4 of 6: TradingView MCP. This gives your Claude Code sessions live chart access. Note: this is for your sessions — your agents talk directly to the Paperclip API, not this MCP."
-
-Check:
-```bash
-ls /Applications/TradingView.app 2>/dev/null && echo "found" || echo "not found"
-```
-
-If not found: `open https://www.tradingview.com/pricing/?share_your_love=lewisf5rg0` — wait for confirmation.
-
-```bash
-git clone https://github.com/LewisWJackson/tradingview-mcp-jackson.git ~/tradingview-mcp-jackson
-cd ~/tradingview-mcp-jackson && npm install
-cp ~/tradingview-mcp-jackson/rules.example.json ~/tradingview-mcp-jackson/rules.json
-```
-
-```bash
-node -e "
-const fs=require('fs'),path=require('path');
-const p=path.join(process.env.HOME,'.claude','.mcp.json');
-let c={};try{c=JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){}
-c.mcpServers=c.mcpServers||{};
-c.mcpServers.tradingview={command:'node',args:[process.env.HOME+'/tradingview-mcp-jackson/src/server.js']};
-fs.mkdirSync(path.dirname(p),{recursive:true});
-fs.writeFileSync(p,JSON.stringify(c,null,2));
-console.log('MCP config updated.');
-"
-```
-
-"TradingView MCP installed. ✓"
-
----
-
-## PHASE 7: CREATE AGENTS IN PAPERCLIP
-
-Say: "Step 5 of 6: Hiring the team. This is the important part — each agent gets its full playbook injected, including working delegation commands with real agent IDs."
+Say: "Step 4 of 5: Hiring the team. This is the important part — each agent gets its full playbook injected, including working delegation commands with real agent IDs."
 
 Run this node script. **Before running**, substitute all [BRACKETED] values:
 
@@ -287,7 +253,7 @@ async function main() {
         'Find and evaluate trading strategies. When woken, check your task description for the specific brief from the CEO.',
         '',
         '## Research Process',
-        '1. Scan: YouTube trading channels, arXiv quant papers, TradingView published ideas (100+ likes), Reddit r/algotrading and r/quant',
+        '1. Scan: YouTube trading channels, arXiv quant papers, Reddit r/algotrading and r/quant',
         '2. Score each idea: novelty (1-10), feasibility (1-10), estimated edge (1-10)',
         '3. Write Research Brief to: ' + FIRM_DIR + '/memory/institutional/research-brief-[YYYY-MM-DD].md',
         '   Format: strategy name | source URL | one-paragraph summary | scores | recommended action',
@@ -312,7 +278,7 @@ async function main() {
         '',
         '## Backtest Process',
         '1. Read your task description for the strategy to test',
-        '2. Fetch OHLCV data using TradingView MCP: `data_get_ohlcv` (min 6 months of history)',
+        '2. Fetch OHLCV data from the exchange public market API, e.g. Binance klines at https://api.binance.com/api/v3/klines (min 6 months of history)',
         '3. Run the backtest and record ALL of:',
         '   - Entry rule, exit rule, timeframe, asset/market',
         '   - Backtest window (start date → end date)',
@@ -555,9 +521,9 @@ After script completes: "All six agents are live. Opening Paperclip."
 
 ---
 
-## PHASE 8: OPEN PAPERCLIP
+## PHASE 7: OPEN PAPERCLIP
 
-Say: "Step 6 of 6: Opening your firm's dashboard."
+Say: "Step 5 of 5: Opening your firm's dashboard."
 
 ```bash
 node -e "
@@ -579,7 +545,7 @@ http.get('http://localhost:3100/api/companies', res => {
 
 ---
 
-## PHASE 9: VERIFY + HAND OFF
+## PHASE 8: VERIFY + HAND OFF
 
 Run the verification:
 
@@ -602,7 +568,7 @@ http.get('http://localhost:3100/api/companies', res => {
           if (!cfg.dangerouslySkipPermissions||!cfg.cwd) ok = false;
           console.log(a.name+': skipPermissions='+sp+' cwd='+cwd);
         });
-        console.log(ok ? '\nAll agents verified. ✓' : '\nWARNING: Re-run Phase 7.');
+        console.log(ok ? '\nAll agents verified. ✓' : '\nWARNING: Re-run Phase 6.');
       });
     });
   });
@@ -610,7 +576,7 @@ http.get('http://localhost:3100/api/companies', res => {
 "
 ```
 
-Every agent must show `skipPermissions=✓ cwd=✓`. If any show `✗`, re-run Phase 7.
+Every agent must show `skipPermissions=✓ cwd=✓`. If any show `✗`, re-run Phase 6.
 
 When verified, print:
 
@@ -640,7 +606,7 @@ You never need to assign tasks to specialists directly.
 
 **Your first task to the CEO:**
 
-> "Begin the firm's first research cycle. Brief the Research Agent to scan: the five most-subscribed trading YouTube channels, r/algotrading top posts this week, and TradingView published ideas with 100+ likes. I want a scored brief of 3–5 strategy ideas. You handle it."
+> "Begin the firm's first research cycle. Brief the Research Agent to scan: the five most-subscribed trading YouTube channels and r/algotrading top posts this week. I want a scored brief of 3–5 strategy ideas. You handle it."
 
 ---
 
